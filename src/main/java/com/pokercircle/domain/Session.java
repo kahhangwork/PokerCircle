@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 
 public abstract class Session {
     private int id;
+    private Integer usrId; // nullable, mutually exclusive with grpId
+    private Integer grpId; // nullable, mutually exclusive with usrId
     private SessionType sessionType;
     private String sessionStakes;
     private String sessionLocation;     // nullable
@@ -13,8 +15,10 @@ public abstract class Session {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     
-    public Session(int id, SessionType sessionType, String sessionStakes, String sessionLocation, LocalDateTime sessionStartedAt, LocalDateTime sessionEndedAt, String notes, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Session(int id, Integer usrId, Integer grpId, SessionType sessionType, String sessionStakes, String sessionLocation, LocalDateTime sessionStartedAt, LocalDateTime sessionEndedAt, String notes, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
+        this.usrId = usrId;
+        this.grpId = grpId;
         this.sessionType = sessionType;
         this.sessionStakes = sessionStakes;
         this.sessionLocation = sessionLocation;
@@ -29,8 +33,20 @@ public abstract class Session {
     public int getId() {
         return id;
     }
+    public Integer getUsrId() {
+        return usrId;
+    }
+    public Integer getGrpId() {
+        return grpId;
+    }
     public void setId(int id) {
         this.id = id;
+    }
+    public void setUsrId(Integer usrId) {
+        this.usrId = usrId;
+    }
+    public void setGrpId(Integer grpId) {
+        this.grpId = grpId;
     }
     public SessionType getSessionType() {
         return sessionType;
@@ -82,14 +98,9 @@ public abstract class Session {
     }
     @Override
     public String toString() {
-        return "Session [id=" + id + ", sessionType=" + sessionType + ", sessionStakes=" + sessionStakes
+        return "Session [id=" + id + ", usrId=" + usrId + ", grpId=" + grpId + ", sessionType=" + sessionType + ", sessionStakes=" + sessionStakes
                 + ", sessionLocation=" + sessionLocation + ", sessionStartedAt=" + sessionStartedAt
                 + ", sessionEndedAt=" + sessionEndedAt + ", notes=" + notes + ", createdAt=" + createdAt
                 + ", updatedAt=" + updatedAt + "]";
     }
-
-    
-    
-
-
 }

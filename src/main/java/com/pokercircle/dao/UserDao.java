@@ -2,6 +2,7 @@ package com.pokercircle.dao;
 import javax.sql.DataSource;
 
 import com.pokercircle.domain.User;
+import com.pokercircle.domain.PrivacySetting;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -36,7 +37,7 @@ public class UserDao implements Dao<Integer, User> {
             stat.setString(1, user.getEmail());
             stat.setString(2, user.getDisplayName());
             stat.setString(3, user.getPasswordHash());
-            stat.setString(4, user.getPrivacySetting());
+            stat.setString(4, user.getPrivacySetting().toString());
             stat.executeUpdate();
 
             ResultSet generatedKeys = stat.getGeneratedKeys();
@@ -55,9 +56,9 @@ public class UserDao implements Dao<Integer, User> {
     @Override
     public User read (Integer id) throws DaoException {
         String query = """
-            SELECT usr_id, email, display_name, profile_picture, password_hash, privacy_setting, created_at, updated_at
+            SELECT id, email, display_name, profile_picture, password_hash, privacy_setting, created_at, updated_at
             FROM usr
-            WHERE usr_id = ?
+            WHERE id = ?
                 """;
 
         try (Connection conn = datasource.getConnection();
@@ -68,12 +69,12 @@ public class UserDao implements Dao<Integer, User> {
             User user = null;
             if (rs.next()) {
                 user = new User(
-                    rs.getInt("usr_id"),
+                    rs.getInt("id"),
                     rs.getString("email"),
                     rs.getString("display_name"),
                     rs.getString("profile_picture"),
                     rs.getString("password_hash"),
-                    rs.getString("privacy_setting"),
+                    PrivacySetting.valueOf(rs.getString("privacy_setting").toUpperCase()),
                     rs.getTimestamp("created_at").toLocalDateTime(),
                     rs.getTimestamp("updated_at").toLocalDateTime()
                 );
@@ -101,12 +102,12 @@ public class UserDao implements Dao<Integer, User> {
 
             while (rs.next()) {
                 User user = new User(
-                    rs.getInt("usr_id"),
+                    rs.getInt("id"),
                     rs.getString("email"),
                     rs.getString("display_name"),
                     rs.getString("profile_picture"),
                     rs.getString("password_hash"),
-                    rs.getString("privacy_setting"),
+                    PrivacySetting.valueOf(rs.getString("privacy_setting").toUpperCase()),
                     rs.getTimestamp("created_at").toLocalDateTime(),
                     rs.getTimestamp("updated_at").toLocalDateTime()
                 );
@@ -128,7 +129,7 @@ public class UserDao implements Dao<Integer, User> {
         String query = """
             UPDATE usr
             SET email = ?, display_name = ?, profile_picture = ?, password_hash = ?, privacy_setting = ?, updated_at = CURRENT_TIMESTAMP
-            WHERE usr_id = ?
+            WHERE id = ?
             """;
         
         try (Connection conn = datasource.getConnection();
@@ -137,7 +138,7 @@ public class UserDao implements Dao<Integer, User> {
             stat.setString(2, user.getDisplayName());
             stat.setString(3, user.getProfilePicture());
             stat.setString(4, user.getPasswordHash());
-            stat.setString(5, user.getPrivacySetting());
+            stat.setString(5, user.getPrivacySetting().toString());
             stat.setInt(6, user.getId());
 
             return stat.executeUpdate();
@@ -149,7 +150,7 @@ public class UserDao implements Dao<Integer, User> {
 
     @Override
     public int delete (Integer id) throws DaoException {
-        String query = "DELETE FROM usr WHERE usr_id = ?";
+        String query = "DELETE FROM usr WHERE id = ?";
 
         try (Connection conn = datasource.getConnection();
              PreparedStatement stat = conn.prepareStatement(query)) {

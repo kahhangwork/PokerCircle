@@ -3,6 +3,8 @@ import javax.sql.DataSource;
 
 import com.pokercircle.domain.PersonalSession;
 import com.pokercircle.domain.SessionType;
+import com.pokercircle.domain.CashSession; 
+import com.pokercircle.domain.TournamentSession;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -28,6 +30,22 @@ public class PersonalSessionDao implements Dao<Integer, PersonalSession> {
     public PersonalSession create(PersonalSession session) throws DaoException {
         // DB already handles timestamps, so we don't need to set them here
         String query = "INSERT INTO personal_session(usr_id, session_type, session_stakes, session_location, session_started_at, session_ended_at, buy_in_cents, cash_out_cents, notes) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    
+        int buyInCents = 0, cashOutCents = 0;
+
+        if (session.getSession().getSessionType() == SessionType.CASH) {
+            // class down casting since we know the session is a CashSession based on the session type
+            buyInCents = ((CashSession) (session.getSession())).getBuyInCents();
+            cashOutCents = ((CashSession) (session.getSession())).getCashOutCents();
+        } else if (session.getSession().getSessionType() == SessionType.TOURNAMENT) {
+                
+            
+            private int buyInCents;
+    private int rebuyCounts;
+    private int prize;
+    private int entrants;
+    private int ranking;
+        }
 
         try (Connection conn = datasource.getConnection();
              PreparedStatement stat = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
@@ -37,8 +55,8 @@ public class PersonalSessionDao implements Dao<Integer, PersonalSession> {
             stat.setString(4, session.getSessionLocation());
             stat.setTimestamp(5, Timestamp.valueOf(session.getSessionStartedAt()));
             stat.setTimestamp(6, session.getSessionEndedAt() != null ? Timestamp.valueOf(session.getSessionEndedAt()) : null);
-            stat.setInt(7, session.getBuyInCents());
-            stat.setInt(8, session.getCashOutCents());
+            stat.setInt(7, buyInCents);
+            stat.setInt(8, cashOutCents);
             stat.setString(9, session.getNotes());
             stat.executeUpdate();
 

@@ -166,12 +166,31 @@ A group session includes:
 - For each member: Present? Yes/No, Buy-in, Cash-out, Net result
 - Total session profit/loss validation (all net results must sum to 0)
 
-##### C.2 Members Not Present
+Transactions are recorded using three types:
+- **BUY_IN** — player buys chips (initial stack or rebuy)
+- **CASH_OUT** — player's remaining chips at end of session
+- **TRANSFER** — mid-game chip purchase between players (IOU recorded; no real money exchanged yet)
+
+##### C.2 Session Validation
+
+Before a session can be closed, the system validates:
+- `sum of all CASH_OUTs - sum of all BUY_INs = 0`
+- TRANSFERs are excluded from this check as they cancel each other out
+
+##### C.3 Settlement Calculation
+
+After a valid session, the system calculates who pays whom:
+1. Each player's net position = `CASH_OUT - BUY_IN - transfers received + transfers given`
+2. Players are split into winners (net > 0) and losers (net < 0)
+3. System greedily matches losers to winners to produce the minimum number of real-money transfers needed to settle the game
+4. Output: list of instructions e.g. "Member A pays Member B $X"
+
+##### C.4 Members Not Present
 
 - Members can be toggled "Absent"
 - Absent members have no data stored for that session
 
-##### C.3 Data Linking
+##### C.5 Data Linking
 
 Each group session:
 - Does **NOT** affect the player's personal lifetime stats unless the player chooses "Add this as a personal session".
@@ -226,24 +245,37 @@ Ranked by:
 
 ##### F.1 Group Creation
 - User can create a group with name + optional logo
-- System generates unique invite link
+- System auto-generates a permanent, unique invite code (e.g. `POKER-X7K2M`) at group creation time using UUID
 - Group creator is assigned "Admin" role
+- Admin can manually regenerate the invite code at any time *(V2: time-based expiry)*
 
 ##### F.2 Joining a Group
-- Via invite link
+- Member shares the invite code via external messaging apps (e.g. WhatsApp, Telegram)
+- Recipient pastes the code into the app to join the group
 - Requires account creation if not logged in
 
 ##### F.3 Roles
+
+Roles are stored per group membership — a user can be an Admin in one group and a Member in another.
 
 **Admin:**
 - Edit group details
 - Edit group sessions
 - Remove members
+- Add members to the group
+- Exact admin-only actions to be expanded in future versions
 
 **Member:**
 - View stats
 - Join group sessions
 - Cannot edit past group session results (for fairness/integrity)
+
+##### F.4 Permission Checks
+
+- All admin-restricted actions are gated by an `isAdmin(userId, groupId)` check
+- `isAdmin()` looks up the user's role in the `grp_member` table for that specific group
+- Returns `false` and blocks the action if the user is not an Admin
+- Specific admin-only methods to be defined as features are built
 
 #### G. Privacy & Sharing Settings
 
@@ -253,7 +285,7 @@ Each user may define what group members can see:
 
 If the user joins a poker group, at least the Group-Only Share option will be selected. There will be no "private" option if the user joins a poker group.
 
-**Default:** Group-Only Share
+**Default:** Full Share (Public) *(V1 simplification — privacy modes to be enforced in a later version)*
 
 #### H. Notifications *(Later Phase, Optional)*
 
@@ -324,35 +356,47 @@ If the user joins a poker group, at least the Group-Only Share option will be se
 
 ## 10. Technical Requirements
 
-### Architecture Overview *(TBC)*
+### Architecture Overview
 
 | Layer | Technology |
 |---|---|
 | Frontend | Next.js (React) |
-| Backend | Next.js API routes / Node.js server |
-| Database | PostgreSQL (Supabase or Railway) |
-| Auth | Supabase Auth |
-| Hosting | Vercel |
+| Backend | Java + Spring Boot |
+| Build Tool | Maven |
+| Database | MySQL |
+| Auth | Spring Security + BCrypt password hashing; Google OAuth *(future)* |
+| Hosting | AWS (Elastic Beanstalk for backend; S3 + CloudFront or Vercel for frontend) |
 
 ### High-Level Data Model
 
-**Users**
-- `id`, `name`, `email`, `profileImageUrl`, `privacySetting`
+**`usr`**
+- `id`, `email`, `display_name`, `profile_picture`, `password_hash`, `created_at`, `updated_at`
+- *Planned (not yet in schema):* `privacy_setting`
 
-**Sessions (Personal)**
-- `id`, `user_id`, `buy_in`, `cash_out`, `net_result`, `date`, `duration`, `location`, `stakes`, `notes`
+**`grp`**
+- `id`, `name`, `created_by` (→ `usr`), `description`, `created_at`, `updated_at`
+- *Planned (not yet in schema):* `invite_code`
 
-**Groups**
-- `id`, `name`, `created_by`, `invite_code`
+**`grp_member`**
+- `id`, `grp_id` (→ `grp`), `usr_id` (→ `usr`), `joined_at`, `left_at`
+- *Planned (not yet in schema):* `role` (admin/member)
 
-**GroupMembers**
-- `id`, `group_id`, `user_id`, `role` (admin/member)
+**`session`** *(unified table for personal and group sessions)*
+- `id`, `usr_id` (→ `usr`, nullable), `grp_id` (→ `grp`, nullable)
+- Personal sessions set `usr_id`; group sessions set `grp_id`. A CHECK constraint enforces exactly one is non-null.
+- `session_type` (`CASH` or `TOURNAMENT`), `session_stakes`, `session_location`, `session_started_at`, `session_ended_at`, `notes`
+- `buy_in_cents` (nullable), `cash_out_cents` (nullable) — set for personal sessions; NULL for group sessions (tracked per-member in `grp_session_txn`)
+- `rebuy_count`, `entrants`, `ranking` — nullable; tournament sessions only
+- `created_at`, `updated_at`
 
-**GroupSessions**
-- `id`, `group_id`, `date`, `stakes`, `duration`
+**`grp_session_participant`**
+- `session_id` (→ `session`), `member_id` (→ `grp_member`), `joined_at`, `left_at`
+- Composite PK: `(session_id, member_id)`
 
-**GroupSessionResults**
-- `id`, `group_session_id`, `user_id`, `buy_in`, `cash_out`, `net_result`, `present` (boolean)
+**`grp_session_txn`**
+- `id` (BIGINT), `session_id` (→ `session`), `from_member_id` (→ `grp_member`, nullable), `to_member_id` (→ `grp_member`, nullable)
+- `txn_type` (`BUY_IN` / `CASH_OUT` / `TRANSFER`), `amount_cents`, `txn_at`, `notes`
+- All transactions within a session must zero out across members — enforced by business logic
 
 ---
 

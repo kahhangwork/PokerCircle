@@ -2,21 +2,21 @@ package com.pokercircle.service;
 
 import java.util.List;
 import com.pokercircle.dao.DaoException;
-import com.pokercircle.dao.GroupSessionDao;
-import com.pokercircle.domain.GroupSession;
+import com.pokercircle.dao.SessionDao;
+import com.pokercircle.domain.Session;
 
 public class GroupSessionService {
-    private GroupSessionDao groupSessionDao;
+    private SessionDao groupSessionDao;
     private GroupSessionTxnService groupSessionTxnService;
 
     // CONSTRUCTORS
     public GroupSessionService() {
-        this.groupSessionDao = new GroupSessionDao();
+        this.groupSessionDao = new SessionDao();
         this.groupSessionTxnService = new GroupSessionTxnService();
     }
     
     // CRUD Services
-    public GroupSession createSession(GroupSession session) {
+    public Session createSession(Session session) {
         try {
             return groupSessionDao.create(session);
         } catch (DaoException ex) {
@@ -25,7 +25,7 @@ public class GroupSessionService {
         return null;
     }
 
-    public GroupSession getSession(Integer id) {
+    public Session getSession(Integer id) {
         try {
             return groupSessionDao.read(id);
         } catch (DaoException ex) {
@@ -34,7 +34,7 @@ public class GroupSessionService {
         return null;
     }
 
-    public List<GroupSession> getAllSessions() {
+    public List<Session> getAllSessions() {
         try {
             return groupSessionDao.readAll();
         } catch (DaoException ex) {
@@ -43,7 +43,7 @@ public class GroupSessionService {
         return null;
     }
 
-    public List<GroupSession> getAllSessionsByGroup(Integer grpId) {
+    public List<Session> getAllSessionsByGroup(Integer grpId) {
         try {
             return groupSessionDao.readByGroup(grpId);
         } catch (DaoException ex) {
@@ -52,7 +52,7 @@ public class GroupSessionService {
         return null;
     }
 
-    public boolean updateSession(GroupSession session) {
+    public boolean updateSession(Session session) {
         try {
             return groupSessionDao.update(session) > 0;
         } catch (DaoException ex) {

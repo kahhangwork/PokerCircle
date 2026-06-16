@@ -23,7 +23,7 @@ public class Group {
 
     //constructor chaining - for when you want to create a new group and don't have an id or timestamps yet. The DB will handle those for us, so we can set them to default values here.
     public Group(String name, int createdBy, String description, String privateCode) {
-        this(0, name, createdBy, description, privateCode, null, LocalDateTime.now(), LocalDateTime.now());
+        this(0, name, createdBy, description, privateCode, LocalDateTime.now(), LocalDateTime.now());
     }
 
     //overload constructor - for when you want to create a new group with all values specified. This is useful for when you're reading a group from the database and want to create a Group object with all the values from the DB, including the id and timestamps.

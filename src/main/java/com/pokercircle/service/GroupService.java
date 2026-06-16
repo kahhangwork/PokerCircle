@@ -10,22 +10,24 @@ import com.pokercircle.dao.DaoException;
 import com.pokercircle.domain.GroupMember;
 import com.pokercircle.domain.GroupSessionTxn;
 import com.pokercircle.dao.GroupMemberDao;
-import com.pokercircle.dao.GroupSessionDao;
+import com.pokercircle.dao.SessionDao;
 import com.pokercircle.dao.GroupSessionTxnDao;
-import com.pokercircle.domain.GroupSession;
+import com.pokercircle.domain.Session;
+
+import com.pokercircle.domain.Role;
 
 
 public class GroupService {
     private GroupDao groupDao;
     private GroupMemberDao groupMemberDao;
-    private GroupSessionDao groupSessionDao;
+    private SessionDao groupSessionDao;
     private GroupSessionTxnDao groupSessionTxnDao;
 
     // CONSTRUCTORS
     public GroupService() {
         this.groupDao = new GroupDao();
         this.groupMemberDao = new GroupMemberDao();
-        this.groupSessionDao = new GroupSessionDao();
+        this.groupSessionDao = new SessionDao();
         this.groupSessionTxnDao = new GroupSessionTxnDao();
     }
 
@@ -37,7 +39,7 @@ public class GroupService {
 
             // automatically add the creator as member of group with role "ADMIN"
             GroupMember creator = new GroupMember(group.getId(), group.getCreatedBy());
-            creator.setRole("ADMIN");
+            creator.setRole(Role.ADMIN);
             groupMemberDao.create(creator);
 
             return group;
@@ -79,7 +81,7 @@ public class GroupService {
     public boolean isAdmin(int userId, int groupId) {
         try {
             GroupMember member = groupMemberDao.readByGroupAndUser(groupId, userId);
-            return member != null && "ADMIN".equals(member.getRole());
+            return member != null && Role.ADMIN.equals(member.getRole());
         } catch (DaoException ex) {
             ex.printStackTrace();
         }
@@ -106,10 +108,10 @@ public class GroupService {
     // Get Leaderboard Method
     public Map<Integer, Integer> getLeaderBoard(Integer groupId) {
         try { 
-            List<GroupSession> sessions = groupSessionDao.readByGroup(groupId);
+            List<Session> sessions = groupSessionDao.readByGroup(groupId);
             Map<Integer, Integer> leaderboard = new HashMap<>();
 
-            for (GroupSession session : sessions) {
+            for (Session session : sessions) {
                 List<GroupSessionTxn> txns = groupSessionTxnDao.readBySession(session.getId());
                 for (GroupSessionTxn txn : txns) {
                     if (txn.getTxnType().equals("CASH_OUT")) {

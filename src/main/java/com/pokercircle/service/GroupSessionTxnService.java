@@ -127,7 +127,7 @@ public class GroupSessionTxnService {
 
                 settlements.add("Member " + loser + " pays Member " + winner + " " + amount + " cents");
 
-                losers.get(i)[1] -+amount;
+                losers.get(i)[1] -=amount;
                 winners.get(j)[1] -= amount;
 
                 if (losers.get(i)[1] == 0) i++;

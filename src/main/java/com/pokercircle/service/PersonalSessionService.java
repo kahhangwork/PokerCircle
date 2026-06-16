@@ -1,58 +1,59 @@
 package com.pokercircle.service;
 
 import java.util.List;
+import com.pokercircle.domain.Session;
+import com.pokercircle.domain.CashSession;
 import com.pokercircle.dao.DaoException;
-import com.pokercircle.dao.PersonalSessionDao;
-import com.pokercircle.domain.PersonalSession;
+import com.pokercircle.dao.SessionDao;
 
 public class PersonalSessionService {
-    private PersonalSessionDao personalSessionDao;
+    private SessionDao sessionDao;
 
     // CONSTRUCTORS
     public PersonalSessionService() {
-        this.personalSessionDao = new PersonalSessionDao();
+        this.sessionDao = new SessionDao();
     }
 
     // CRUD Services
-    public PersonalSession createSession(PersonalSession session) {
+    public Session createSession(Session session) {
         try {
-            return personalSessionDao.create(session);
+            return sessionDao.create(session);
         } catch (DaoException ex) {
             ex.printStackTrace();
         }
         return null;
     }
 
-    public PersonalSession getSession(Integer id) {
+    public Session getSession(Integer id) {
         try {
-            return personalSessionDao.read(id);
+            return sessionDao.read(id);
         } catch (DaoException ex) {
             ex.printStackTrace();
         }
         return null;
     }
 
-    public List<PersonalSession> getAllSessions() {
+    public List<Session> getAllSessions() {
         try {
-            return personalSessionDao.readAll();
+            return sessionDao.readAll();
         } catch (DaoException ex) {
             ex.printStackTrace();
         }
         return null;
     }
 
-    public List<PersonalSession> getSessionsByUser(Integer userId) {
+    public List<Session> getSessionsByUser(Integer userId) {
         try {
-            return personalSessionDao.readByUser(userId);
+            return sessionDao.readByUser(userId);
         } catch (DaoException ex) {
             ex.printStackTrace();
         }
         return null;
     }
 
-    public boolean updateSession(PersonalSession session) {
+    public boolean updateSession(Session session) {
         try {
-            return personalSessionDao.update(session) > 0;
+            return sessionDao.update(session) > 0;
         } catch (DaoException ex) {
             ex.printStackTrace();
         }
@@ -61,7 +62,7 @@ public class PersonalSessionService {
 
     public boolean deleteSession(Integer id) {
         try {
-            return personalSessionDao.delete(id) > 0;
+            return sessionDao.delete(id) > 0;
         } catch (DaoException ex) {
             ex.printStackTrace();
         }
@@ -69,28 +70,31 @@ public class PersonalSessionService {
     }
 
     // Analytics Methods
-    public int getNetResult(PersonalSession session) {
+    public int getNetResult(CashSession session) {
+        // Assuming CashSession has methods to get cash out and buy-in cents
         int cashOut = session.getCashOutCents();
         int buyIn = session.getBuyInCents();
         return cashOut - buyIn;
     }
 
     public int getTotalNetResult (Integer userId) {
-        List<PersonalSession> sessions = getSessionsByUser(userId);
+        List<Session> sessions = getSessionsByUser(userId);
         int total = 0;
-        for (PersonalSession session : sessions) {
-            total += getNetResult(session);
+        for (Session session : sessions) {
+            if (session instanceof CashSession) {
+                total += getNetResult((CashSession) session);
+            }
         }
         return total;
     }
 
     public double getWinRate(Integer userId) {
-        List<PersonalSession> sessions = getSessionsByUser(userId);
+        List<Session> sessions = getSessionsByUser(userId);
         int sessionCount = 0;
-        int wins =0;
-        for (PersonalSession session : sessions) {
+        int wins = 0;
+        for (Session session : sessions) {
             sessionCount++;
-            if (getNetResult(session) > 0) {
+            if (session instanceof CashSession && getNetResult((CashSession) session) > 0) {
                 wins++;
             }
         }
@@ -98,10 +102,10 @@ public class PersonalSessionService {
     }
 
     public double getAverageSessionLengthMinutes(Integer userId) {
-        List <PersonalSession> sessions = getSessionsByUser(userId);
+        List <Session> sessions = getSessionsByUser(userId);
         long totalMinutes = 0;
         int sessionCount = 0;
-        for (PersonalSession session : sessions) {
+        for (Session session : sessions) {
             sessionCount++;
             long minutes = java.time.Duration.between(session.getSessionStartedAt(), session.getSessionEndedAt()).toMinutes();
             totalMinutes = totalMinutes + minutes;
@@ -110,11 +114,11 @@ public class PersonalSessionService {
     }
 
     public double getHourlyRateCents(Integer userId) {
-        List <PersonalSession> sessions = getSessionsByUser(userId);
+        List <Session> sessions = getSessionsByUser(userId);
         int totalNetResult = getTotalNetResult(userId);
 
         long totalMinutes = 0;
-        for (PersonalSession session : sessions) {
+        for (Session session : sessions) {
             long minutes = java.time.Duration.between(session.getSessionStartedAt(), session.getSessionEndedAt()).toMinutes();
             totalMinutes = totalMinutes + minutes;
         }

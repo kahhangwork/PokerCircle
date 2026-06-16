@@ -1,0 +1,51 @@
+package com.pokercircle.domain;
+import java.time.LocalDateTime;
+
+// DOMAIN OBJECT
+public class PersonalSession extends Session {
+    // VARIABLES
+    private int userId;
+    private Session session;
+
+
+    // METHODS
+
+    // CONSTRUCTORS
+
+    // constructor chaining
+    public PersonalSession(int userId, SessionType sessionType, String sessionStakes, String sessionLocation, LocalDateTime sessionStartedAt, LocalDateTime sessionEndedAt, String notes) {
+        this(0, userId, sessionType, sessionStakes, sessionLocation, sessionStartedAt, sessionEndedAt, notes, LocalDateTime.now(), LocalDateTime.now());
+    }
+
+    // overload constructor
+    public PersonalSession(int id, int userId, SessionType sessionType, String sessionStakes, String sessionLocation, LocalDateTime sessionStartedAt, LocalDateTime sessionEndedAt,  String notes, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        super(id, sessionType, sessionStakes, sessionLocation, sessionStartedAt, sessionEndedAt, notes, createdAt, updatedAt);
+        this.userId = userId;
+        if (sessionType == SessionType.CASH)
+            this.session = new CashSession(sessionStakes, sessionLocation, sessionStartedAt, sessionEndedAt, notes, createdAt, updatedAt); 
+        else if (sessionType == SessionType.TOURNAMENT)
+            this.session = new TournamentSession(sessionStakes, sessionLocation, sessionStartedAt, sessionEndedAt, notes, createdAt, updatedAt);
+    }
+
+    // GETTERS
+    public int getUserId() {
+        return this.userId;
+    }
+
+    public Session getSession() {
+        return this.session;
+    }
+
+    // SETTERS
+    public void setUserId(int userId) {
+        this.userId = userId;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString().replace("Session{", "PersonalSession{") +
+                ", userId=" + userId +
+                ", session=" + session +
+                '}';    
+    }       
+}

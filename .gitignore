@@ -4,6 +4,7 @@
 # Java compiled files
 *.class
 *.jar
+bin/
 
 # Maven build output
 target/
