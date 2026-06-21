@@ -26,7 +26,9 @@ public class CalculateSettlementTest {
 
     @BeforeEach
     void setUp() {
-        service = new GroupSessionTxnService();
+        // Pass null DAO since we're testing the calculateSettlement(List) method directly
+        // which doesn't use the DAO
+        service = new GroupSessionTxnService(null);
     }
 
 

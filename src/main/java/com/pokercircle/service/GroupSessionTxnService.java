@@ -17,6 +17,11 @@ public class GroupSessionTxnService {
         this.groupSessionTxnDao = new GroupSessionTxnDao();
     }
 
+    // Constructor for testing with mock/null DAO
+    public GroupSessionTxnService(GroupSessionTxnDao dao) {
+        this.groupSessionTxnDao = dao;
+    }
+
     // CRUD services
     public GroupSessionTxn createTxn(GroupSessionTxn txn) {
         try {
