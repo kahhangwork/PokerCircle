@@ -11,11 +11,13 @@ public abstract class Session {
     private String sessionLocation;     // nullable
     private LocalDateTime sessionStartedAt;
     private LocalDateTime sessionEndedAt;   // nullable — null means session is still in progress
+    private int buyInCents;
+    private int cashOutCents;
     private String notes;               // nullable
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     
-    public Session(int id, Integer usrId, Integer grpId, SessionType sessionType, String sessionStakes, String sessionLocation, LocalDateTime sessionStartedAt, LocalDateTime sessionEndedAt, String notes, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Session(int id, Integer usrId, Integer grpId, SessionType sessionType, String sessionStakes, String sessionLocation, LocalDateTime sessionStartedAt, LocalDateTime sessionEndedAt, int buyInCents, int cashOutCents, String notes, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.usrId = usrId;
         this.grpId = grpId;
@@ -24,6 +26,8 @@ public abstract class Session {
         this.sessionLocation = sessionLocation;
         this.sessionStartedAt = sessionStartedAt;
         this.sessionEndedAt = sessionEndedAt;
+        this.buyInCents = buyInCents;
+        this.cashOutCents = cashOutCents;
         this.notes = notes;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -78,6 +82,18 @@ public abstract class Session {
     public void setSessionEndedAt(LocalDateTime sessionEndedAt) {
         this.sessionEndedAt = sessionEndedAt;
     }
+    public int getBuyInCents() {
+        return buyInCents;
+    }
+    public void setBuyInCents(int buyInCents) {
+        this.buyInCents = buyInCents;
+    }
+    public int getCashOutCents() {
+        return cashOutCents;
+    }
+    public void setCashOutCents(int cashOutCents) {
+        this.cashOutCents = cashOutCents;
+    }
     public String getNotes() {
         return notes;
     }
@@ -100,7 +116,7 @@ public abstract class Session {
     public String toString() {
         return "Session [id=" + id + ", usrId=" + usrId + ", grpId=" + grpId + ", sessionType=" + sessionType + ", sessionStakes=" + sessionStakes
                 + ", sessionLocation=" + sessionLocation + ", sessionStartedAt=" + sessionStartedAt
-                + ", sessionEndedAt=" + sessionEndedAt + ", notes=" + notes + ", createdAt=" + createdAt
+                + ", sessionEndedAt=" + sessionEndedAt + ", buyInCents=" + buyInCents + ", cashOutCents=" + cashOutCents + ", notes=" + notes + ", createdAt=" + createdAt
                 + ", updatedAt=" + updatedAt + "]";
     }
 }

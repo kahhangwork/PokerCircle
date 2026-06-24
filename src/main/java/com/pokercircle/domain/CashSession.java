@@ -3,39 +3,20 @@ package com.pokercircle.domain;
 import java.time.LocalDateTime;
 
 public class CashSession extends Session {
-    private int buyInCents;
-    private int cashOutCents;
+
 
     // constructor chaining
     public CashSession(String sessionStakes, String sessionLocation, LocalDateTime sessionStartedAt, LocalDateTime sessionEndedAt, String notes, LocalDateTime createdAt, LocalDateTime updatedAt) {
-        this(0, null, null, sessionStakes, sessionLocation, sessionStartedAt, sessionEndedAt, notes, createdAt, updatedAt, 0, 0);
+        this(0, null, null, sessionStakes, sessionLocation, sessionStartedAt, sessionEndedAt, 0, 0, notes, createdAt, updatedAt);
     }
 
     // overload constructor
-    public CashSession(int id, Integer usrId, Integer grpId, String sessionStakes, String sessionLocation, LocalDateTime sessionStartedAt, LocalDateTime sessionEndedAt, String notes, LocalDateTime createdAt, LocalDateTime updatedAt, int buyInCents, int cashOutCents) {
-        super(id, usrId, grpId, SessionType.CASH, sessionStakes, sessionLocation, sessionStartedAt, sessionEndedAt, notes, createdAt, updatedAt);
-        this.buyInCents = buyInCents;
-        this.cashOutCents = cashOutCents;
-    }
-
-    public int getBuyInCents() {
-        return buyInCents;
-    }
-
-    public void setBuyInCents(int buyInCents) {
-        this.buyInCents = buyInCents;
-    }
-
-    public int getCashOutCents() {
-        return cashOutCents;
-    }
-
-    public void setCashOutCents(int cashOutCents) {
-        this.cashOutCents = cashOutCents;
+    public CashSession(int id, Integer usrId, Integer grpId, String sessionStakes, String sessionLocation, LocalDateTime sessionStartedAt, LocalDateTime sessionEndedAt, int buyInCents, int cashOutCents, String notes, LocalDateTime createdAt, LocalDateTime updatedAt) {
+        super(id, usrId, grpId, SessionType.CASH, sessionStakes, sessionLocation, sessionStartedAt, sessionEndedAt, buyInCents, cashOutCents, notes, createdAt, updatedAt);
     }
 
     @Override
     public String toString() {
-        return "CashSession [buyInCents=" + buyInCents + ", cashOutCents=" + cashOutCents + "]";
+        return "CashSession " + super.toString();
     }    
 }

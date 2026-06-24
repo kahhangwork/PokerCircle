@@ -41,13 +41,8 @@ public class SessionDao implements Dao<Integer, Session> {
             stat.setTimestamp(6, Timestamp.valueOf(session.getSessionStartedAt()));
             stat.setObject(7, session.getSessionEndedAt() != null ? Timestamp.valueOf(session.getSessionEndedAt()) : null);
             stat.setString(8, session.getNotes());
-            if (session instanceof CashSession) {
-                stat.setObject(9, ((CashSession) session).getBuyInCents());
-                stat.setObject(10, ((CashSession) session).getCashOutCents());
-            } else if (session instanceof TournamentSession) {
-                stat.setObject(9, ((TournamentSession) session).getBuyInCents());
-                stat.setObject(10, ((TournamentSession) session).getCashOutCents());
-            }
+            stat.setObject(9, session.getBuyInCents());
+            stat.setObject(10, session.getCashOutCents());
             stat.setObject(11, session instanceof TournamentSession ? ((TournamentSession) session).getRebuyCounts() : null);
             stat.setObject(12, session instanceof TournamentSession ? ((TournamentSession) session).getEntrants() : null);
             stat.setObject(13, session instanceof TournamentSession ? ((TournamentSession) session).getRanking() : null);
@@ -95,11 +90,11 @@ public class SessionDao implements Dao<Integer, Session> {
                         rs.getString("session_location"),
                         rs.getTimestamp("session_started_at").toLocalDateTime(),
                         endedAt != null ? endedAt.toLocalDateTime() : null,
+                        rs.getInt("buy_in_cents"),
+                        rs.getInt("cash_out_cents"),
                         rs.getString("notes"),
                         rs.getTimestamp("created_at").toLocalDateTime(),
-                        rs.getTimestamp("updated_at").toLocalDateTime(),
-                        rs.getInt("buy_in_cents"),
-                        rs.getInt("cash_out_cents")
+                        rs.getTimestamp("updated_at").toLocalDateTime()
                     );
                 } else if (sessionType == SessionType.TOURNAMENT) {
                     Timestamp endedAt = rs.getTimestamp("session_ended_at");
@@ -153,11 +148,11 @@ public class SessionDao implements Dao<Integer, Session> {
                         rs.getString("session_location"),
                         rs.getTimestamp("session_started_at").toLocalDateTime(),
                         endedAt != null ? endedAt.toLocalDateTime() : null,
+                        rs.getInt("buy_in_cents"),
+                        rs.getInt("cash_out_cents"),
                         rs.getString("notes"),
                         rs.getTimestamp("created_at").toLocalDateTime(),
                         rs.getTimestamp("updated_at").toLocalDateTime(),
-                        rs.getInt("buy_in_cents"),
-                        rs.getInt("cash_out_cents")
                     ));
                 } else if (sessionType == SessionType.TOURNAMENT) {
                     sessions.add(new TournamentSession(
@@ -256,11 +251,11 @@ public class SessionDao implements Dao<Integer, Session> {
                         rs.getString("session_location"),
                         rs.getTimestamp("session_started_at").toLocalDateTime(),
                         endedAt != null ? endedAt.toLocalDateTime() : null,
+                        rs.getInt("buy_in_cents"),
+                        rs.getInt("cash_out_cents"),
                         rs.getString("notes"),
                         rs.getTimestamp("created_at").toLocalDateTime(),
                         rs.getTimestamp("updated_at").toLocalDateTime(),
-                        rs.getInt("buy_in_cents"),
-                        rs.getInt("cash_out_cents")
                     ));
                 } else if (sessionType == SessionType.TOURNAMENT) {
                     sessions.add(new TournamentSession(
@@ -315,11 +310,11 @@ public class SessionDao implements Dao<Integer, Session> {
                         rs.getString("session_location"),
                         rs.getTimestamp("session_started_at").toLocalDateTime(),
                         endedAt != null ? endedAt.toLocalDateTime() : null,
+                        rs.getInt("buy_in_cents"),
+                        rs.getInt("cash_out_cents"),
                         rs.getString("notes"),
                         rs.getTimestamp("created_at").toLocalDateTime(),
                         rs.getTimestamp("updated_at").toLocalDateTime(),
-                        rs.getInt("buy_in_cents"),
-                        rs.getInt("cash_out_cents")
                     ));
                 } else if (sessionType == SessionType.TOURNAMENT) {
                     sessions.add(new TournamentSession(

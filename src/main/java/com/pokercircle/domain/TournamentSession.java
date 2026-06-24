@@ -3,9 +3,7 @@ package com.pokercircle.domain;
 import java.time.LocalDateTime;
 
 public class TournamentSession extends Session {
-    private int buyInCents;
     private int rebuyCounts;
-    private int cashOutCents;
     private int entrants;
     private int ranking;
 
@@ -17,22 +15,13 @@ public class TournamentSession extends Session {
     public TournamentSession(int id, Integer usrId, Integer grpId, String sessionStakes, String sessionLocation,
             LocalDateTime sessionStartedAt, LocalDateTime sessionEndedAt, String notes, LocalDateTime createdAt,
             LocalDateTime updatedAt, int buyInCents, int rebuyCounts, int cashOutCents, int entrants, int ranking) {
-        super(id, usrId, grpId, SessionType.TOURNAMENT, sessionStakes, sessionLocation, sessionStartedAt, sessionEndedAt, notes, createdAt,
+        super(id, usrId, grpId, SessionType.TOURNAMENT, sessionStakes, sessionLocation, sessionStartedAt, sessionEndedAt, buyInCents, cashOutCents,notes, createdAt,
                 updatedAt);                
-        this.buyInCents = buyInCents;
         this.rebuyCounts = rebuyCounts;
-        this.cashOutCents = cashOutCents;
         this.entrants = entrants;
         this.ranking = ranking;
     }
 
-    public int getBuyInCents() {
-        return buyInCents;
-    }
-
-    public void setBuyInCents(int buyInCents) {
-        this.buyInCents = buyInCents;
-    }
 
     public int getRebuyCounts() {
         return rebuyCounts;
@@ -40,14 +29,6 @@ public class TournamentSession extends Session {
 
     public void setRebuyCounts(int rebuyCounts) {
         this.rebuyCounts = rebuyCounts;
-    }
-
-    public int getCashOutCents() {
-        return cashOutCents;
-    }
-
-    public void setCashOutCents(int cashOutCents) {
-        this.cashOutCents = cashOutCents;
     }
 
     public int getEntrants() {
@@ -68,7 +49,6 @@ public class TournamentSession extends Session {
 
     @Override
     public String toString() {
-        return "TournamentSession [buyInCents=" + buyInCents + ", rebuyCounts=" + rebuyCounts + ", cashOutCents=" + cashOutCents
-                + ", entrants=" + entrants + ", ranking=" + ranking + "]";
+        return "TournamentSession [rebuyCounts=" + rebuyCounts + ", entrants=" + entrants + ", ranking=" + ranking + "]";
     }
 }
