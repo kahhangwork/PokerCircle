@@ -3,6 +3,7 @@ package com.pokercircle.service;
 import java.util.List;
 import com.pokercircle.dao.DaoException;
 import com.pokercircle.dao.SessionDao;
+import com.pokercircle.dao.SessionDaoImpl;
 import com.pokercircle.domain.Session;
 
 public class GroupSessionService {
@@ -11,7 +12,7 @@ public class GroupSessionService {
 
     // CONSTRUCTORS
     public GroupSessionService() {
-        this.groupSessionDao = new SessionDao();
+        this.groupSessionDao = new SessionDaoImpl();
         this.groupSessionTxnService = new GroupSessionTxnService();
     }
     

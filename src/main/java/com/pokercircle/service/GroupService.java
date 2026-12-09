@@ -6,11 +6,14 @@ import java.util.UUID;
 import java.util.HashMap;
 import com.pokercircle.domain.Group;
 import com.pokercircle.dao.GroupDao;
+import com.pokercircle.dao.GroupDaoImpl;
+import com.pokercircle.dao.GroupDaoStub;
 import com.pokercircle.dao.DaoException;
 import com.pokercircle.domain.GroupMember;
 import com.pokercircle.domain.GroupSessionTxn;
 import com.pokercircle.dao.GroupMemberDao;
 import com.pokercircle.dao.SessionDao;
+import com.pokercircle.dao.SessionDaoImpl;
 import com.pokercircle.dao.GroupSessionTxnDao;
 import com.pokercircle.domain.Session;
 
@@ -25,11 +28,15 @@ public class GroupService {
 
     // CONSTRUCTORS
     public GroupService() {
-        this.groupDao = new GroupDao();
+        // GroupDao: To choose between the actual implementation and the stub implementation for testing, to read configuration files or environment variables to determine which implementation to use.
+        // GroupDaoImp groupDaoImp = new GroupDaoImp(); // Use the actual implementation for production
+        // this.GroupDao = newGroupDaoImp(); // Use the actual implementation for production
+        this.groupDao = new GroupDaoStub(); // Use the stub implementation for testing
         this.groupMemberDao = new GroupMemberDao();
-        this.groupSessionDao = new SessionDao();
+        this.groupSessionDao = new SessionDaoImpl();
         this.groupSessionTxnDao = new GroupSessionTxnDao();
     }
+
 
     // CRUD Services
     public Group createGroup(Group group) {

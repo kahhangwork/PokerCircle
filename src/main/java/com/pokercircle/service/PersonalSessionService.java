@@ -5,13 +5,14 @@ import com.pokercircle.domain.Session;
 import com.pokercircle.domain.CashSession;
 import com.pokercircle.dao.DaoException;
 import com.pokercircle.dao.SessionDao;
+import com.pokercircle.dao.SessionDaoImpl;
 
 public class PersonalSessionService {
     private SessionDao sessionDao;
 
     // CONSTRUCTORS
     public PersonalSessionService() {
-        this.sessionDao = new SessionDao();
+        this.sessionDao = new SessionDaoImpl();
     }
 
     // CRUD Services
